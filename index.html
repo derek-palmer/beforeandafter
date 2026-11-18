@@ -3,128 +3,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FUTC's Instagram Before and After Tool</title>
+    <title>FUTC's Before and After Tool</title>
+    <meta name="description" content="Turn a before and after photo into a smooth MP4 slider video for Instagram Stories, Reels and posts. Runs entirely in your browser.">
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" type="image/png" href="images/favicon.png" />
+    <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
+    <div class="drop-overlay" id="dropOverlay" hidden>
+        <p>Drop your photos: first one is <b>before</b>, second is <b>after</b></p>
+    </div>
+
     <div class="container">
         <header class="header">
-            <div class="logo-container">
-                <image src="images/logo.svg" alt="FUTC Logo" class="logo" width="100" height="100">
-            </div>
-            <h1>FUTC's Instagram Before and After Tool</h1>
-            <p class="subtitle">Create before/after videos for your edits</p>
+            <img src="images/logo.svg" alt="FUTC logo" class="logo" width="80" height="80">
+            <h1>Before &amp; After Video Maker</h1>
+            <p class="subtitle">Two photos in, a smooth slider video for Instagram out.</p>
         </header>
 
-        <div class="main-content">
-            <div class="tool-section">
-                <h2 style="margin-bottom: 2rem; color: #333;">Create Your Video</h2>
-                
-                <div class="upload-section">
-                    <div class="upload-box" id="beforeUpload">
-                        <div class="upload-icon">📷</div>
-                        <h3>Before Image</h3>
-                        <p>Click to upload your original image</p>
-                        <input type="file" id="beforeInput" accept="image/*" style="display: none;">
-                        <img id="beforePreview" class="upload-preview" style="display: none;">
-                    </div>
-                    
-                    <div class="upload-box" id="afterUpload">
-                        <div class="upload-icon">✨</div>
-                        <h3>After Image</h3>
-                        <p>Click to upload your edited image</p>
-                        <input type="file" id="afterInput" accept="image/*" style="display: none;">
-                        <img id="afterPreview" class="upload-preview" style="display: none;">
-                    </div>
-                </div>
+        <main class="layout">
+            <section class="card editor" aria-label="Video maker">
+                <div class="editor-grid">
+                    <div class="editor-controls">
+                        <div class="step">
+                            <h2><span class="step-num">1</span>Photos</h2>
+                            <div class="slots">
+                                <button type="button" class="slot" id="beforeSlot" data-slot="before">
+                                    <img class="slot-img" alt="" hidden>
+                                    <span class="slot-label">Before</span>
+                                    <span class="slot-hint">Drop or click</span>
+                                </button>
+                                <button type="button" class="swap-btn" id="swapBtn" title="Swap before and after" aria-label="Swap before and after" disabled>⇄</button>
+                                <button type="button" class="slot" id="afterSlot" data-slot="after">
+                                    <img class="slot-img" alt="" hidden>
+                                    <span class="slot-label">After</span>
+                                    <span class="slot-hint">Drop or click</span>
+                                </button>
+                            </div>
+                            <input type="file" id="fileInput" accept="image/*" hidden>
+                            <p class="note" id="photoNote">Tip: drop both photos at once anywhere on the page.</p>
+                        </div>
 
-                <div class="controls">
-                    <div class="control-group">
-                        <h3>Aspect Ratio</h3>
-                        <div class="radio-group">
-                            <label class="radio-option">
-                                <input type="radio" name="aspectRatio" value="9x16" checked>
-                                <span>9:16 Story (2160×3840)</span>
-                            </label>
-                            <label class="radio-option">
-                                <input type="radio" name="aspectRatio" value="4x5">
-                                <span>4:5 Post (2160×2700)</span>
+                        <div class="step">
+                            <h2><span class="step-num">2</span>Settings</h2>
+                            <div class="setting">
+                                <span class="setting-label">Format</span>
+                                <div class="segmented" role="radiogroup" aria-label="Format">
+                                    <label><input type="radio" name="format" value="9x16" checked><span>9:16 Story / Reel</span></label>
+                                    <label><input type="radio" name="format" value="3x4"><span>3:4 Post</span></label>
+                                </div>
+                            </div>
+                            <div class="setting">
+                                <span class="setting-label">Background</span>
+                                <div class="segmented" role="radiogroup" aria-label="Background">
+                                    <label><input type="radio" name="bg" value="white" checked><span>White</span></label>
+                                    <label><input type="radio" name="bg" value="black"><span>Black</span></label>
+                                </div>
+                            </div>
+                            <div class="setting">
+                                <span class="setting-label">Length</span>
+                                <div class="segmented" role="radiogroup" aria-label="Length">
+                                    <label><input type="radio" name="duration" value="4" checked><span>4 s</span></label>
+                                    <label><input type="radio" name="duration" value="6"><span>6 s</span></label>
+                                    <label><input type="radio" name="duration" value="8"><span>8 s</span></label>
+                                </div>
+                            </div>
+                            <label class="toggle">
+                                <input type="checkbox" id="addText">
+                                <span>Add “LR PRESETS LINKED IN BIO”</span>
                             </label>
                         </div>
+
+                        <div class="step">
+                            <h2><span class="step-num">3</span>Export</h2>
+                            <button type="button" class="primary-btn" id="exportBtn" disabled>Create MP4</button>
+                            <div class="progress" id="progress" hidden>
+                                <div class="progress-bar" id="progressBar"></div>
+                            </div>
+                            <p class="status" id="status" role="status" aria-live="polite"></p>
+                            <div class="result" id="result" hidden>
+                                <a class="primary-btn download-btn" id="downloadLink" download>Download MP4</a>
+                                <button type="button" class="secondary-btn" id="shareBtn" hidden>Share</button>
+                            </div>
+                        </div>
                     </div>
-                    
-                    <div class="control-group">
-                        <h3>Options</h3>
-                        <label class="checkbox-option">
-                            <input type="checkbox" id="addText">
-                            <span>Add "LR Presets Linked in Bio" text</span>
-                        </label>
+
+                    <div class="preview-col">
+                        <div class="preview-frame" id="previewFrame" data-format="9x16">
+                            <canvas id="previewCanvas" aria-label="Live preview"></canvas>
+                            <div class="preview-empty" id="previewEmpty">Live preview appears here</div>
+                        </div>
+                        <p class="preview-caption" id="previewCaption"></p>
                     </div>
                 </div>
+            </section>
 
-                <button class="generate-btn" id="generateBtn" disabled>
-                    Generate Video
-                </button>
-
-                <div class="loading-spinner" id="loadingSpinner"></div>
-                <div class="status-message" id="statusMessage"></div>
-
-                <div class="preview-section" id="previewSection" style="display: none;">
-                    <h3 style="margin-bottom: 1rem;">Preview</h3>
-                    <video id="previewVideo" class="preview-video" controls loop muted></video>
-                    <br>
-                    <button class="download-btn" id="downloadBtn">
-                        Download Video
-                    </button>
+            <aside class="side">
+                <div class="card promo">
+                    <img src="images/presets.jpg" alt="FUTC Analog Vibes Vol. 2 Presets" class="promo-img" width="300" height="300" loading="lazy">
+                    <h3>FUTC Analog Vibes Vol. 2 Presets</h3>
+                    <p>Get the dreamy pastel film look digitally with Lightroom presets so good you'd think it's actually film.</p>
+                    <a class="primary-btn" href="https://futc.gumroad.com/l/analogvibes2/gnly6yf" target="_blank" rel="noopener">Check them out</a>
                 </div>
-            </div>
 
-            <div class="preset-card">
-                <div class="preset-image">
-                    <img src="images/presets.jpg" alt="FUTC Analog Vibes Vol. 2 Presets">
+                <div class="card promo" id="appSection" hidden>
+                    <img src="images/halationify.jpg" alt="Halationify app" class="promo-img" width="300" height="300" loading="lazy">
+                    <h3>Try the Halationify App</h3>
+                    <p>Add authentic film halations to your digital photos. For iOS, iPadOS and macOS.</p>
+                    <a class="primary-btn" href="https://apps.apple.com/app/apple-store/id6739345616?pt=127502132&amp;ct=beforeandafter&amp;mt=8" target="_blank" rel="noopener">Try for free</a>
                 </div>
-                <h3 style="margin-bottom: 1rem; color: #333;">FUTC Analog Vibes Vol. 2 Presets</h3>
-                <p style="color: #666; margin-bottom: 1.5rem; line-height: 1.6;">
-                    Get the dreamy pastel film look digitally with Lightroom presets so good you'd think it's actually film.
-                </p>
-                <a href="https://futc.gumroad.com/l/analogvibes2/gnly6yf" target="_blank" rel="noopener">
-                    <button class="preset-btn">
-                        Check Them Out!
-                    </button>
-                </a>
-
-                <!-- Halationify section - initially hidden -->
-                <div class="app-section" id="appSection" style="display: none;">
-                    <div class="preset-image">
-                        <img src="images/halationify.jpg" alt="Halationify App">
-                    </div>
-                    <h3 style="margin-bottom: 1rem; color: #333;">Try the Halationify App</h3>
-                    <p style="color: #666; margin-bottom: 1.5rem; line-height: 1.6;">
-                        Add authentic film halations to your digital photos with the Halationify app. Now for iOS, iPadOS, and MacOS.
-                    </p>
-                    <a href="https://apps.apple.com/app/apple-store/id6739345616?pt=127502132&ct=beforeandafter&mt=8" target="_blank" rel="noopener">
-                        <button class="preset-btn">
-                            Try For Free!
-                        </button>
-                    </a>
-                </div>
-            </div>
-        </div>
+            </aside>
+        </main>
 
         <footer class="footer">
-            <p>&copy; 2025 FUTC. All rights reserved. All processing is done locally, your photos never leave your computer.</p>
+            <p>All processing happens in your browser. Your photos never leave your computer.</p>
             <div class="footer-links">
-            <a href="https://instagram.com/futc.photography" class="footer-link" target="_blank" rel="noopener">
-                <img src="images/instagram-icon.svg" alt="Instagram" class="footer-icon">
-                Instagram
-            </a>
-            <a href="https://futc.de/datenschutz.html" class="footer-link" target="_blank" rel="noopener">Privacy Policy</a>
-            <a href="https://futc.de/impressum.html" class="footer-link" target="_blank" rel="noopener">Impressum</a>
+                <a href="https://instagram.com/futc.photography" class="footer-link" target="_blank" rel="noopener">
+                    <img src="images/instagram-icon.svg" alt="" class="footer-icon">Instagram
+                </a>
+                <a href="https://futc.de/datenschutz.html" class="footer-link" target="_blank" rel="noopener">Privacy Policy</a>
+                <a href="https://futc.de/impressum.html" class="footer-link" target="_blank" rel="noopener">Impressum</a>
             </div>
+            <p class="copyright">&copy; 2025–2026 FUTC</p>
         </footer>
     </div>
 
+    <script src="vendor/mp4-muxer.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
